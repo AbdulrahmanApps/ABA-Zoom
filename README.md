@@ -12,7 +12,7 @@ There's nothing to install. Just download it and run it.
 
 ## Make it yours
 
-Right-click the icon by the clock and you can pick which key or mouse button starts the zoom, whether you hold it or switch it on and off, how strong and how big the zoom is, round or square, and whether it starts along with Windows.
+Right-click the icon by the clock and you can pick which key or mouse button starts the zoom, whether you hold it or switch it on and off, how strong and how big the zoom is, round or square, and whether it starts along with Windows. You can also choose how smoothly it follows you, and while it's open the scroll wheel zooms in and out.
 
 ## Getting it
 

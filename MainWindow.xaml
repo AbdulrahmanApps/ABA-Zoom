@@ -1,5 +1,5 @@
 <Window x:Class="ABAZoom.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ABA Zoom" Icon="app.ico" Width="760" Height="680" MinWidth="700" MinHeight="520" WindowStartupLocation="CenterScreen"
+        Title="ABA Zoom" Icon="app.ico" Width="760" Height="760" MinWidth="700" MinHeight="520" WindowStartupLocation="CenterScreen"
         Background="{StaticResource Page}" Foreground="{StaticResource Ink}" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
   <Grid x:Name="Root" Background="{StaticResource Page}">
     <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -48,10 +48,19 @@
               <RadioButton x:Name="CircleChip" Style="{StaticResource Chip}" GroupName="shape" Content="Circle" Click="SettingChanged"/>
               <RadioButton x:Name="SquareChip" Style="{StaticResource Chip}" GroupName="shape" Content="Square" Click="SettingChanged"/>
             </StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Smooth movement" Margin="0,8,0,10"/>
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="SmoothOff" Style="{StaticResource Chip}" GroupName="smooth" Content="Off" Click="SettingChanged"/>
+              <RadioButton x:Name="SmoothNormal" Style="{StaticResource Chip}" GroupName="smooth" Content="Normal" Click="SettingChanged"/>
+              <RadioButton x:Name="SmoothStrong" Style="{StaticResource Chip}" GroupName="smooth" Content="Strong" Click="SettingChanged"/>
+            </StackPanel>
           </StackPanel>
         </Border>
         <Border Style="{StaticResource Card}">
-          <CheckBox x:Name="Startup" Style="{StaticResource Switch}" Content="Start with Windows" Click="StartupChanged"/>
+          <StackPanel>
+            <CheckBox x:Name="Wheel" Style="{StaticResource Switch}" Content="Scroll wheel changes zoom while zooming" Click="SettingChanged" Margin="0,0,0,12"/>
+            <CheckBox x:Name="Startup" Style="{StaticResource Switch}" Content="Start with Windows" Click="StartupChanged"/>
+          </StackPanel>
         </Border>
         <TextBlock x:Name="Status" Style="{StaticResource Hint}" Text="Esc closes the zoom. Changes are saved automatically."/>
       </StackPanel>

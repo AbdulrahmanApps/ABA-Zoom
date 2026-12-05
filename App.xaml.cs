@@ -21,6 +21,9 @@ public partial class App : Application
             return;
         }
         if (e.Args.Length == 2 && e.Args[0] == "--updatecheck") { Shutdown(await Updates.LiveTestAsync(Path.GetFullPath(e.Args[1]))); return; }
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => CrashLog.Write(args.ExceptionObject as Exception);
+        Forms.Application.SetUnhandledExceptionMode(Forms.UnhandledExceptionMode.CatchException);
+        Forms.Application.ThreadException += (_, args) => CrashLog.Write(args.Exception);
         Native.MagInitialize();
         if (e.Args.Length == 2 && e.Args[0] == "--selftest") { Shutdown(await SelfTest.RunAsync(Path.GetFullPath(e.Args[1]))); return; }
 
@@ -30,6 +33,7 @@ public partial class App : Application
 
         DispatcherUnhandledException += (_, args) =>
         {
+            CrashLog.Write(args.Exception);
             MessageBox.Show(args.Exception.Message, "ABA Zoom", MessageBoxButton.OK, MessageBoxImage.Warning);
             args.Handled = true;
         };
@@ -76,5 +80,22 @@ public partial class App : Application
         Native.MagUninitialize();
         single?.Dispose();
         base.OnExit(e);
+    }
+}
+
+/// <summary>Keeps a short note of unexpected errors, so a problem can be traced.</summary>
+static class CrashLog
+{
+    public static void Write(Exception? error)
+    {
+        try
+        {
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ABA Zoom");
+            Directory.CreateDirectory(folder);
+            var file = Path.Combine(folder, "error.log");
+            if (File.Exists(file) && new FileInfo(file).Length > 200_000) File.Delete(file);
+            File.AppendAllText(file, $"{DateTime.Now:s} {Updates.Current} {error}{Environment.NewLine}");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 }

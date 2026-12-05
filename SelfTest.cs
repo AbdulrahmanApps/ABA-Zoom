@@ -64,16 +64,12 @@ static class SelfTest
         await Test("real middle button and Esc drive the zoom window", async () =>
         {
             using var zoomer = new Zoomer(new Config());
-            Check(zoomer.Working, $"magnifier {zoomer.Lens.Ready}");
-            foreach (var shape in new[] { false, true })
-                foreach (var z in new[] { 1.5, 8.0 })
-                    Check(zoomer.Lens.Apply(new Config { Circle = shape, Zoom = z }), "zoom level refused");
-            zoomer.Lens.Apply(new Config());
+            Check(zoomer.Working, "magnifier did not start");
             Native.SetCursorPos(500, 400);
             async Task Wait(bool visible, string what)
             {
-                for (int i = 0; i < 100 && zoomer.Lens.Showing != visible; i++) await Task.Delay(30);
-                Check(zoomer.Lens.Showing == visible, what);
+                for (int i = 0; i < 100 && zoomer.Showing != visible; i++) await Task.Delay(30);
+                Check(zoomer.Showing == visible, what);
             }
             Native.mouse_event(0x20, 0, 0, 0, IntPtr.Zero); await Wait(true, "did not open");
             await Task.Delay(500);
@@ -89,6 +85,70 @@ static class SelfTest
             zoomer.Config.Mode = "toggle";
             Native.mouse_event(0x20, 0, 0, 0, IntPtr.Zero); Native.mouse_event(0x40, 0, 0, 0, IntPtr.Zero); await Wait(true, "toggle did not open");
             Native.keybd_event(0x1B, 0, 0, IntPtr.Zero); Native.keybd_event(0x1B, 0, 2, IntPtr.Zero); await Wait(false, "Esc did not close");
+        });
+
+        await Test("every window size, shape and zoom level opens", async () =>
+        {
+            using var zoomer = new Zoomer(new Config { Mode = "toggle" });
+            foreach (var shape in new[] { false, true })
+                for (int size = 200; size <= 640; size += 20)
+                {
+                    zoomer.Config.Circle = shape; zoomer.Config.Size = size; zoomer.Config.Zoom = size % 40 == 0 ? 1.5 : 8;
+                    zoomer.Changed(); zoomer.Open();
+                    await Task.Delay(40);
+                    Check(zoomer.Showing, $"did not open at {size}");
+                }
+        });
+
+        await Test("dragging the sliders with the mouse, zoom open and closed", async () =>
+        {
+            using var zoomer = new Zoomer(new Config { Mode = "toggle" });
+            var window = new MainWindow(zoomer) { WindowStartupLocation = WindowStartupLocation.Manual, Left = 20, Top = 20, Topmost = true };
+            window.Show(); window.Activate();
+            await Task.Delay(700);
+            foreach (var open in new[] { false, true })
+            {
+                zoomer.Config.Size = 340; window.SizeSlider.Value = 340;
+                if (open) zoomer.Open();
+                await Task.Delay(200);
+                var slider = window.SizeSlider;
+                var from = slider.PointToScreen(new Point(5.5 + (340 - 200) / 440.0 * (slider.ActualWidth - 11), slider.ActualHeight / 2));
+                var to = slider.PointToScreen(new Point(slider.ActualWidth - 6, slider.ActualHeight / 2));
+                var low = slider.PointToScreen(new Point(6, slider.ActualHeight / 2));
+                Native.SetCursorPos((int)from.X, (int)from.Y); await Task.Delay(100);
+                Native.mouse_event(0x02, 0, 0, 0, IntPtr.Zero); await Task.Delay(100);
+                var seen = new HashSet<int>();
+                foreach (var end in new[] { to, low, to })
+                    for (int i = 1; i <= 20; i++)
+                    {
+                        var start = end == low ? to : low;
+                        Native.SetCursorPos((int)(start.X + (end.X - start.X) * i / 20), (int)end.Y);
+                        Native.mouse_event(0x01, 0, 0, 0, IntPtr.Zero);
+                        await Task.Delay(25);
+                        seen.Add(zoomer.Config.Size);
+                    }
+                Native.mouse_event(0x04, 0, 0, 0, IntPtr.Zero); await Task.Delay(600);
+                Check(seen.Count > 5, $"slider did not move ({seen.Count})");
+                zoomer.Close(); zoomer.Open(); await Task.Delay(200);
+                Check(zoomer.Showing, "did not open after resizing");
+                zoomer.Close();
+            }
+            Check(Config.Load().Size == zoomer.Config.Size, "size not saved");
+            window.Hide();
+        });
+
+        await Test("scroll wheel changes the zoom while it is open", async () =>
+        {
+            using var zoomer = new Zoomer(new Config { Mode = "toggle" });
+            Native.SetCursorPos(900, 500);
+            Check(!zoomer.Logic.Scroll(120, false), "wheel taken while closed");
+            zoomer.Open();
+            Native.mouse_event(0x800, 0, 0, 120, IntPtr.Zero);
+            for (int i = 0; i < 100 && zoomer.Config.Zoom == 2.5; i++) await Task.Delay(30);
+            Check(zoomer.Config.Zoom == 3, $"zoom {zoomer.Config.Zoom}");
+            Native.mouse_event(0x800, 0, 0, -120, IntPtr.Zero);
+            for (int i = 0; i < 100 && zoomer.Config.Zoom == 3; i++) await Task.Delay(30);
+            Check(zoomer.Config.Zoom == 2.5, $"zoom {zoomer.Config.Zoom}");
         });
 
         await Test("reads a GitHub release", () =>

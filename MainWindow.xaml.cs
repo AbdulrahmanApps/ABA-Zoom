@@ -19,11 +19,13 @@ public partial class MainWindow : Window
         HoldChip.IsChecked = c.Hold; ToggleChip.IsChecked = !c.Hold;
         CircleChip.IsChecked = c.Circle; SquareChip.IsChecked = !c.Circle;
         ZoomSlider.Value = c.Zoom; SizeSlider.Value = c.Size;
+        SmoothOff.IsChecked = c.Smoothing == "off"; SmoothNormal.IsChecked = c.Smoothing == "normal"; SmoothStrong.IsChecked = c.Smoothing == "strong";
+        Wheel.IsChecked = c.Wheel;
         Startup.IsChecked = c.Startup;
         VersionLabel.Text = $"Version {Updates.Current}";
         UpdateText.Text = $"You are using version {Updates.Current}.";
         AboutStack.Children.Add(Credit.Create());
-        zoomer.ButtonChanged += Refresh;
+        zoomer.SettingsChanged += FromZoomer;
         ready = true;
         Refresh();
     }
@@ -36,6 +38,15 @@ public partial class MainWindow : Window
         zoomer.Logic.Recording = false; Refresh();
         ZoomPage.Visibility = NavZoom.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         AboutPage.Visibility = NavAbout.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void FromZoomer()
+    {
+        // The scroll wheel may have changed the zoom.
+        ready = false;
+        ZoomSlider.Value = zoomer.Config.Zoom;
+        ready = true;
+        Refresh();
     }
 
     void Refresh()
@@ -58,9 +69,11 @@ public partial class MainWindow : Window
     {
         var c = zoomer.Config;
         var mode = HoldChip.IsChecked == true ? "hold" : "toggle";
-        if (mode != c.Mode) zoomer.Lens.CloseLens();
+        if (mode != c.Mode) zoomer.Close();
         c.Mode = mode;
         c.Circle = CircleChip.IsChecked == true;
+        c.Smoothing = SmoothOff.IsChecked == true ? "off" : SmoothStrong.IsChecked == true ? "strong" : "normal";
+        c.Wheel = Wheel.IsChecked == true;
         zoomer.Changed(); Refresh();
     }
 
@@ -85,6 +98,7 @@ public partial class MainWindow : Window
     {
         zoomer.Logic.Recording = false;
         Refresh();
+        zoomer.Flush();
         e.Cancel = true;
         Hide();
         base.OnClosing(e);

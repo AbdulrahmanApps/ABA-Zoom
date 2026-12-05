@@ -18,6 +18,10 @@ public class Config
     [JsonPropertyName("circle")] public bool Circle { get; set; } = true;
     [JsonPropertyName("startup")] public bool Startup { get; set; }
     [JsonPropertyName("seen")] public bool Seen { get; set; }
+    /// <summary>How much the zoom window steadies the pointer: off, normal or strong.</summary>
+    [JsonPropertyName("smoothing")] public string Smoothing { get; set; } = "normal";
+    /// <summary>Whether the scroll wheel changes the zoom while it is open.</summary>
+    [JsonPropertyName("wheel")] public bool Wheel { get; set; } = true;
 
     [JsonIgnore] public bool Hold => Mode != "toggle";
     [JsonIgnore] public string TriggerName => Kind == "mouse" ? MouseName(Button) : KeyName(Vk);
@@ -30,6 +34,7 @@ public class Config
         if (Mode != "toggle") Mode = "hold";
         if (!(Zoom >= 1.5 && Zoom <= 8)) Zoom = 2.5;
         Size = Math.Clamp(Size, 200, 640);
+        if (Smoothing != "off" && Smoothing != "strong") Smoothing = "normal";
         return this;
     }
 
@@ -97,7 +102,7 @@ public static class StartWithWindows
     }
 }
 
-public enum ZoomAction { Show, Hide, Toggle, Bound, RecordCancelled }
+public enum ZoomAction { Show, Hide, Toggle, Bound, RecordCancelled, ZoomIn, ZoomOut }
 
 /// <summary>Decides what a key or mouse button does. Returns true when the input must not reach other apps.</summary>
 public class TriggerLogic(Func<Config> config, Func<bool> zoomVisible, Action<ZoomAction> act)
@@ -106,6 +111,14 @@ public class TriggerLogic(Func<Config> config, Func<bool> zoomVisible, Action<Zo
     // Buttons whose press we took, so the release is taken too. True means it was the zoom button.
     readonly Dictionary<(bool Mouse, int Code), bool> held = new();
     public bool Recording { get; set; }
+
+    /// <summary>The scroll wheel changes the zoom while it is open, and is then kept from other apps.</summary>
+    public bool Scroll(int delta, bool overOwnWindow)
+    {
+        if (delta == 0 || overOwnWindow || Recording || !config().Wheel || !zoomVisible()) return false;
+        act(delta > 0 ? ZoomAction.ZoomIn : ZoomAction.ZoomOut);
+        return true;
+    }
 
     public bool Handle(bool mouse, int code, bool down, bool overOwnWindow)
     {
