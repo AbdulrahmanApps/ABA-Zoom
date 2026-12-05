@@ -1,0 +1,79 @@
+<Window x:Class="ABAZoom.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ABA Zoom" Icon="app.ico" Width="760" Height="680" MinWidth="700" MinHeight="520" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Page}" Foreground="{StaticResource Ink}" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
+  <Grid x:Name="Root" Background="{StaticResource Page}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Padding="14,20">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,24">
+          <Image Source="logo.png" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Text="ABA Zoom" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+        </StackPanel>
+        <TextBlock x:Name="VersionLabel" DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="12,8,0,0"/>
+        <Button DockPanel.Dock="Bottom" Content="Quit ABA Zoom" Click="Quit"/>
+        <StackPanel VerticalAlignment="Top">
+          <RadioButton x:Name="NavZoom" Style="{StaticResource Nav}" GroupName="nav" IsChecked="True" Checked="Navigate" AutomationProperties.Name="Zoom">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE71E;" Width="28"/><TextBlock Text="Zoom"/></StackPanel></RadioButton>
+          <RadioButton x:Name="NavAbout" Style="{StaticResource Nav}" GroupName="nav" Checked="Navigate" AutomationProperties.Name="About">
+            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE946;" Width="28"/><TextBlock Text="About"/></StackPanel></RadioButton>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <ScrollViewer x:Name="ZoomPage" Grid.Column="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="28,22">
+        <TextBlock Style="{StaticResource Title}" Text="Zoom" Margin="0,0,0,14"/>
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Zoom button"/>
+            <DockPanel Margin="0,10,0,12">
+              <Button x:Name="ChangeButton" DockPanel.Dock="Right" Content="Change" Click="ChangeTrigger"/>
+              <TextBlock x:Name="TriggerText" FontSize="18" Foreground="{StaticResource Accent}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="HoldChip" Style="{StaticResource Chip}" GroupName="mode" Content="Hold" Click="SettingChanged"/>
+              <RadioButton x:Name="ToggleChip" Style="{StaticResource Chip}" GroupName="mode" Content="Toggle" Click="SettingChanged"/>
+            </StackPanel>
+            <TextBlock x:Name="ModeHint" Style="{StaticResource Hint}"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <DockPanel><TextBlock x:Name="ZoomText" DockPanel.Dock="Right" FontWeight="SemiBold"/><TextBlock Style="{StaticResource Heading}" Text="Zoom"/></DockPanel>
+            <Slider x:Name="ZoomSlider" Minimum="1.5" Maximum="8" TickFrequency="0.5" IsSnapToTickEnabled="True" Margin="0,8,0,16" ValueChanged="SliderChanged" AutomationProperties.Name="Zoom"/>
+            <DockPanel><TextBlock x:Name="SizeText" DockPanel.Dock="Right" FontWeight="SemiBold"/><TextBlock Style="{StaticResource Heading}" Text="Window size"/></DockPanel>
+            <Slider x:Name="SizeSlider" Minimum="200" Maximum="640" TickFrequency="20" IsSnapToTickEnabled="True" Margin="0,8,0,16" ValueChanged="SliderChanged" AutomationProperties.Name="Window size"/>
+            <TextBlock Style="{StaticResource Heading}" Text="Shape" Margin="0,0,0,10"/>
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="CircleChip" Style="{StaticResource Chip}" GroupName="shape" Content="Circle" Click="SettingChanged"/>
+              <RadioButton x:Name="SquareChip" Style="{StaticResource Chip}" GroupName="shape" Content="Square" Click="SettingChanged"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}">
+          <CheckBox x:Name="Startup" Style="{StaticResource Switch}" Content="Start with Windows" Click="StartupChanged"/>
+        </Border>
+        <TextBlock x:Name="Status" Style="{StaticResource Hint}" Text="Esc closes the zoom. Changes are saved automatically."/>
+      </StackPanel>
+    </ScrollViewer>
+
+    <ScrollViewer x:Name="AboutPage" Grid.Column="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+      <StackPanel x:Name="AboutStack" Margin="28,22">
+        <TextBlock Style="{StaticResource Title}" Text="About" Margin="0,0,0,14"/>
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Updates"/>
+            <TextBlock x:Name="UpdateText" Style="{StaticResource Hint}" Margin="0,4,0,12"/>
+            <WrapPanel>
+              <Button x:Name="UpdateButton" Content="Check for updates" Click="CheckUpdates"/>
+              <Button x:Name="InstallButton" Style="{StaticResource Primary}" Content="Download and install" Click="InstallUpdate" Margin="8,0,0,0" Visibility="Collapsed"/>
+              <Button x:Name="PageButton" Content="Open GitHub page" Click="OpenPage" Margin="8,0,0,0" Visibility="Collapsed"/>
+            </WrapPanel>
+            <ProgressBar x:Name="UpdateProgress" Height="6" Maximum="1" Margin="0,10,0,0" Foreground="{StaticResource Accent}" Visibility="Collapsed"/>
+          </StackPanel>
+        </Border>
+        <TextBlock Style="{StaticResource Hint}" Text="ABA Zoom is portable: settings are kept in abazoom.json next to the app. Keys and clicks are never recorded."/>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Window>

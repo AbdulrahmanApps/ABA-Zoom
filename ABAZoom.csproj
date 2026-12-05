@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ABAZoom</AssemblyName>
+    <RootNamespace>ABAZoom</RootNamespace>
+    <Product>ABA Zoom</Product>
+    <AssemblyTitle>ABA Zoom</AssemblyTitle>
+    <Version>2.0.0</Version>
+    <Company>Abdulrahman Apps (ABA)</Company>
+    <Authors>Abdulrahman Apps (ABA)</Authors>
+    <Copyright>Made by Abdulrahman Apps (ABA) - github.com/AbdulrahmanApps</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="app.ico" />
+    <Resource Include="logo.png" />
+  </ItemGroup>
+</Project>
