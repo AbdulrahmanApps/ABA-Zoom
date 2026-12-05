@@ -81,7 +81,8 @@ static class SelfTest
             {
                 using var bmp = new System.Drawing.Bitmap(500, 420);
                 using (var g = System.Drawing.Graphics.FromImage(bmp)) g.CopyFromScreen(250, 190, 0, 0, bmp.Size);
-                bmp.Save(Path.Combine(shots, "3-lens.png"), System.Drawing.Imaging.ImageFormat.Png);
+                // Kept out of the screenshots folder: it shows whatever is on the screen.
+                bmp.Save(Path.Combine(work, "lens.png"), System.Drawing.Imaging.ImageFormat.Png);
             }
             catch (Exception e) when (e is System.ComponentModel.Win32Exception or System.Runtime.InteropServices.ExternalException) { log.AppendLine("note: screen capture unavailable"); }
             Native.mouse_event(0x40, 0, 0, 0, IntPtr.Zero); await Wait(false, "did not close on release");
