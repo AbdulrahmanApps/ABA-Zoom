@@ -8,15 +8,33 @@ It's a little magnifier for Windows that stays out of your way, down by the cloc
 
 There's nothing to install. Just download it and run it.
 
+<div dir="rtl">
+
+هل تضطر أحيانًا إلى التدقيق في شيء صغير على الشاشة؟ ABA Zoom مكبّر شاشة خفيف لويندوز يبقى بجانب الساعة دون أن يزعجك. اضغط زر الماوس الأوسط باستمرار فتظهر نافذة تكبير حول المؤشر وتتبعه، وعند إفلات الزر تختفي. ولا يحتاج إلى تثبيت، فقط حمّله وشغّله.
+
+</div>
+
 ![ABA Zoom](screenshots/1-zoom.png)
 
-## Make it yours
+## Make it yours | خصّصه كما تريد
 
 Right-click the icon by the clock and you can pick which key or mouse button starts the zoom, whether you hold it or switch it on and off, how strong and how big the zoom is, round or square, and whether it starts along with Windows. You can also choose how smoothly it follows you, and while it's open the scroll wheel zooms in and out.
 
-## Getting it
+<div dir="rtl">
+
+انقر بزر الماوس الأيمن على الأيقونة بجانب الساعة لتختار المفتاح أو زر الماوس الذي يبدأ التكبير، والضغط المستمر أو التشغيل والإيقاف، وقوة التكبير وحجمه، والشكل الدائري أو المربع، والتشغيل مع ويندوز. ويمكنك أيضًا اختيار مدى سلاسة تتبّع المؤشر، وعجلة الماوس تكبّر وتصغّر أثناء عمله.
+
+</div>
+
+## Getting it | التحميل
 
 Grab the app from the [latest release](../../releases/latest). Windows might warn you the first time because the app isn't signed.
+
+<div dir="rtl">
+
+حمّل التطبيق من [آخر إصدار](../../releases/latest). قد يعرض ويندوز تحذيرًا في المرة الأولى لأن التطبيق غير موقّع.
+
+</div>
 
 ---
 
